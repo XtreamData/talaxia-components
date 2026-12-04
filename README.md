@@ -6,7 +6,7 @@ designer's palette at once. Nothing in the studio is rebuilt, restarted or updat
 
 | Folder | Package | Components | Latest |
 | --- | --- | --- | --- |
-| [parquet](parquet) | `talaxia-parquet` | Parquet Input (tFileInputParquet), Parquet Output (tFileOutputParquet): Apache Parquet files, decimals exact | 1.0.0 |
+| [parquet](parquet) | `talaxia-parquet` | Parquet Input (tFileInputParquet), Parquet Output (tFileOutputParquet): Apache Parquet files, decimals exact | 1.0.1 |
 
 The components are written with the [Talend Component Kit](https://talend.github.io/component-runtime/) (1.62.1, the
 version Talaxie Studio uses): a Maven project per component, with its tests. How each is used is in the studio's user
@@ -29,7 +29,7 @@ studio release):
 
 | Component | Needs Talaxia Web Studio |
 | --- | --- |
-| parquet 1.0.0 | 0.54.0 |
+| parquet 1.0.0, 1.0.1 | 0.54.0 |
 
 ## Making a package
 
