@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
-  <path d="M3.5 1h6.5l3 3v11h-9.5z" fill="#e8f1fa" stroke="#1f5f99" stroke-width="0.8" stroke-linejoin="round"/>
-  <path d="M10 1v3h3z" fill="#1f5f99"/>
-  <path d="M5 5.5h1.5v8h-1.5z" fill="#2f7fc4"/>
-  <path d="M7.5 5.5h1.5v8h-1.5z" fill="#5aa2de"/>
-  <path d="M10 5.5h1.5v8h-1.5z" fill="#2f7fc4"/>
-  <path d="M0.5 10.5h3v-2l3 3.25-3 3.25v-2h-3z" fill="#2b8a4a"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><g transform="scale(0.16)"><g transform="translate(0,0) scale(1)"><polygon points="34,8 76,8 92,26 92,90 34,90" fill="transparent" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" style="opacity: 0.5;"/><polygon points="34,8 76,8 92,26 92,90 34,90" fill="#ffffff" stroke="#5b6a82" stroke-width="3"/><polygon points="76,8 92,26 76,26" fill="#5b6a82" stroke="#5b6a82" stroke-width="0"/></g><g transform="translate(73,2) scale(-1,1)"><polygon points="6,18 34,18 34,6 60,28 34,50 34,38 6,38" fill="transparent" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" style="opacity: 0.5;"/><polygon points="6,18 34,18 34,6 60,28 34,50 34,38 6,38" fill="#7078c3" stroke="#5f66a5" stroke-width="3" stroke-linejoin="round"/></g><rect x="26" y="60" width="70" height="25" fill="#2f6fb0" stroke="#2f6fb0" stroke-width="0"/><text x="30" y="81" fill="#ffffff" font-family="monospace" font-weight="bold" font-size="26">PARQ</text></g></svg>

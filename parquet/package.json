@@ -2,7 +2,7 @@
   "id": "talaxia-parquet",
   "name": "Parquet files",
   "description": "Parquet Input and Parquet Output: read and write Apache Parquet files, decimals included.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "components": [
     "tFileInputParquet",
     "tFileOutputParquet"
