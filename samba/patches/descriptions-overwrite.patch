@@ -1,0 +1,90 @@
+Descriptions and an Overwrite setting.
+
+- tSambaConnection, tSambaDelete and tSambaFileProperties were described as "Gets files using File Transfert
+  Protocol" (copied from an FTP component); they now say what they do.
+- tSambaPut read an OVERWRITE setting its spec did not have, and always replaced the remote file. It now has the
+  setting, "Overwrite the remote file if it exists", on by default (as before); off, a file that exists stops the
+  component.
+
+diff --git a/tSambaConnection/tSambaConnection_messages.properties b/tSambaConnection/tSambaConnection_messages.properties
+index 5df3977..93eda1f 100644
+--- a/tSambaConnection/tSambaConnection_messages.properties
++++ b/tSambaConnection/tSambaConnection_messages.properties
+@@ -1,7 +1,7 @@
+ #
+ #Mon Aug 17 11:07:52 CEST 2009
+ CONNECT_MODE.NAME=Connect Mode
+-LONG_NAME=Gets files using File Transfert Protocol
++LONG_NAME=Opens a connection to a Windows or Samba share, for the other tSamba components
+ AUTH_METHOD.NAME=Authentication method
+ PASSWORD.NAME=Password
+ FILES.ITEM.FILEMASK=Filemask
+diff --git a/tSambaDelete/tSambaDelete_messages.properties b/tSambaDelete/tSambaDelete_messages.properties
+index aa320cc..8e20c9a 100644
+--- a/tSambaDelete/tSambaDelete_messages.properties
++++ b/tSambaDelete/tSambaDelete_messages.properties
+@@ -1,7 +1,7 @@
+ #
+ #Mon Aug 17 11:07:52 CEST 2009
+ CONNECT_MODE.NAME=Connect Mode
+-LONG_NAME=Gets files using File Transfert Protocol
++LONG_NAME=Deletes a file or an empty folder on a Windows or Samba share
+ AUTH_METHOD.NAME=Authentication method
+ PASSWORD.NAME=Password
+ FILES.ITEM.FILEMASK=Filemask
+diff --git a/tSambaFileProperties/tSambaFileProperties_messages.properties b/tSambaFileProperties/tSambaFileProperties_messages.properties
+index 68d013f..80e2d12 100644
+--- a/tSambaFileProperties/tSambaFileProperties_messages.properties
++++ b/tSambaFileProperties/tSambaFileProperties_messages.properties
+@@ -1,7 +1,7 @@
+ #
+ #Sat Oct 17 16:25:06 CEST 2009
+ CONNECT_MODE.NAME=Connect Mode
+-LONG_NAME=Gets files using File Transfert Protocol
++LONG_NAME=Gives the properties of a file on a Windows or Samba share
+ AUTH_METHOD.NAME=Authentication method
+ PASSWORD.NAME=Password
+ FILES.ITEM.FILEMASK=Filemask
+diff --git a/tSambaPut/tSambaPut_begin.javajet b/tSambaPut/tSambaPut_begin.javajet
+index dcb90e0..4c32549 100644
+--- a/tSambaPut/tSambaPut_begin.javajet
++++ b/tSambaPut/tSambaPut_begin.javajet
+@@ -46,6 +46,12 @@
+ 		<%}%>
+ 
+ 
++<%if(!"false".equals(overwrite)){%>
++<%} else {%>
++		if (sf_<%=cid%>.exists()) {
++			throw new java.io.IOException("<%=cid%> - The remote file exists already (Overwrite is off): " + URLFile_<%=cid%>);
++		}
++<%}%>
+ 		jcifs.smb.SmbFileOutputStream smb_os_<%=cid%> = new jcifs.smb.SmbFileOutputStream(sf_<%=cid%>);	
+ 
+ <%if(useStream){
+diff --git a/tSambaPut/tSambaPut_java.xml b/tSambaPut/tSambaPut_java.xml
+index 079fc58..8eee7c5 100644
+--- a/tSambaPut/tSambaPut_java.xml
++++ b/tSambaPut/tSambaPut_java.xml
+@@ -73,6 +73,9 @@
+     <PARAMETER NAME="REMOTEFILE" FIELD="TEXT" REQUIRED="false" NUM_ROW="60">
+       <DEFAULT>"tata.txt"</DEFAULT>
+     </PARAMETER>
++    <PARAMETER NAME="OVERWRITE" FIELD="CHECK" NUM_ROW="61">
++      <DEFAULT>true</DEFAULT>
++    </PARAMETER>
+   </PARAMETERS>
+   
+ 	<ADVANCED_PARAMETERS>
+diff --git a/tSambaPut/tSambaPut_messages.properties b/tSambaPut/tSambaPut_messages.properties
+index 1605cd9..21b0469 100644
+--- a/tSambaPut/tSambaPut_messages.properties
++++ b/tSambaPut/tSambaPut_messages.properties
+@@ -16,6 +16,7 @@ PROXY_PORT.NAME=Proxy port
+ PROXY_USERNAME.NAME=Proxy user
+ PROXY_PASSWORD.NAME=Proxy password
+ REMOTEFILE.NAME=Remote file
++OVERWRITE.NAME=Overwrite the remote file if it exists
+ HELP=org.talend.help.tSambaPut
+ SHAREDIR.NAME=Shared Directory
+ CREATE_DIRECTORY.NAME=Create directory if not exists

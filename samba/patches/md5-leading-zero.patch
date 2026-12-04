@@ -1,0 +1,18 @@
+MD5 with its leading zeros.
+
+tSambaFileProperties wrote the MD5 as a number in hexadecimal, so one that starts with 0 lost it (31 characters or
+fewer, 1 time in 16) and did not match other tools' MD5. It is now always 32 characters.
+
+diff --git a/tSambaFileProperties/tSambaFileProperties_begin.javajet b/tSambaFileProperties/tSambaFileProperties_begin.javajet
+index 5730d52..b75cd28 100644
+--- a/tSambaFileProperties/tSambaFileProperties_begin.javajet
++++ b/tSambaFileProperties/tSambaFileProperties_begin.javajet
+@@ -70,7 +70,7 @@ if (outputConnName != null){
+ 		while( (read_<%=cid %> = is_<%=cid %>.read(buffer_<%=cid %>)) > 0) {
+ 			dgs_<%=cid %>.update(buffer_<%=cid %>, 0, read_<%=cid %>);
+ 		}
+-		<%=outputConnName %>.md5 =new java.math.BigInteger(1, dgs_<%=cid %>.digest()).toString(16);
++		<%=outputConnName %>.md5 = String.format("%032x", new java.math.BigInteger(1, dgs_<%=cid %>.digest()));
+ 		is_<%=cid %>.close();
+ 	<%}%>
+ 

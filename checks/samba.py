@@ -28,6 +28,8 @@ def main(tcp):
     p = s.install(tcp)
     s.check(len(p["components"]) == 6, f"installed {p['id']} {p['version']}: {', '.join(p['components'])}")
     cat = s.catalog()
+    s.check(not any("File Transfert" in cat[c].get("longName", "") for c in p["components"]),
+            "descriptions: " + "; ".join(c + ": " + cat[c].get("longName", "") for c in p["components"]))
     v = lambda t: cat[t]["version"]  # noqa: E731
     pid = s.project()
     n = str(int(time.time()))
@@ -96,6 +98,26 @@ def main(tcp):
          s.trigger("OnSubjobOk3", "SUBJOB_OK", "tSambaDelete_2", "tSambaDelete_3")])
     status, lines, log = s.run(j["id"])
     s.check(status == "SUCCEEDED" and lines == ["LEFT=c.csv"], f"left on the share, then cleaned up: {status} {lines}")
+
+    # 4. an existing remote file: replaced (Overwrite on, the default), or the component stops (off)
+    other = os.path.join(d, "other.txt")
+    with open(other, "w") as f:
+        f.write("second version\n")
+    target = remote_dir + "-overwrite.txt"
+    def put(tag, src, **extra):
+        j = s.job(pid, f"samba_overwrite_{tag}_{n}", [
+            s.comp("tSambaPut_1", "tSambaPut", v("tSambaPut"), dict(own, **share, LOCALFILE=q(src), REMOTEFILE=q(target), **extra)),
+            s.comp("tSambaFileProperties_1", "tSambaFileProperties", v("tSambaFileProperties"), dict(own, **share, REMOTEFILE=q(target)), {"FLOW": props[:7]}),
+            s.comp("tLogRow_1", "tLogRow", v("tLogRow"), {"BASIC_MODE": "true", "FIELDSEPARATOR": '"|"'}, {"FLOW": props[:7]})],
+            [s.trigger("OnSubjobOk1", "SUBJOB_OK", "tSambaPut_1", "tSambaFileProperties_1"), s.flow("row1", "tSambaFileProperties_1", "tLogRow_1")])
+        return s.run(j["id"])
+    put("first", local)
+    status, lines, _ = put("default", other)
+    s.check(status == "SUCCEEDED" and lines and lines[0].split("|")[4] == "15", f"Overwrite on (the default): replaced: {lines}")
+    status, _, log = put("off", local, OVERWRITE="false")
+    s.check(status == "FAILED" and "The remote file exists already (Overwrite is off)" in log, "Overwrite off: the component stops")
+    j = s.job(pid, f"samba_overwrite_clean_{n}", [s.comp("tSambaDelete_1", "tSambaDelete", v("tSambaDelete"), dict(own, **share, REMOTEFILE=q(target), DIE_ON_ERROR="true"))], [])
+    s.check(s.run(j["id"])[0] == "SUCCEEDED", "cleaned up")
 
     bad = dict(own, PASSWORD={"secret": None, "value": "wrong-password"})
     j = s.job(pid, f"samba_wrong_password_{n}", [

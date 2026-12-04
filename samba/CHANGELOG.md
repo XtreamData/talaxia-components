@@ -1,5 +1,14 @@
 # Samba components: changes
 
+## 3.0.1 (2026-12-05)
+
+- tSambaPut: **Overwrite the remote file if it exists**, a new setting, on by default (as before). Off, a remote file
+  that is there already stops the component instead of being replaced.
+- tSambaFileProperties: the MD5 keeps its leading zeros (one starting with 0 had 31 characters and did not match
+  other tools' MD5, 1 time in 16).
+- tSambaConnection, tSambaDelete and tSambaFileProperties say what they do (they were described as "Gets files using
+  File Transfert Protocol").
+
 ## 3.0.0 (2026-12-04)
 
 - First package: tSambaConnection, tSambaPut, tSambaGet, tSambaList, tSambaDelete, tSambaFileProperties by
