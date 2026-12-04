@@ -13,6 +13,12 @@
   <version>1.0.0</version>
   <packaging>jar</packaging>
   <name>Talaxia Parquet components</name>
+  <licenses>
+    <license>
+      <name>Apache-2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+    </license>
+  </licenses>
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

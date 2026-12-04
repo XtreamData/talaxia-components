@@ -68,3 +68,8 @@ tools/runtime.txt        the Component Kit runtime jobs need
 tools/fetch-templates.sh Talaxie Studio's generic Component Kit templates, which every package carries
 talaxie-commit.txt       the Talaxie Studio commit of Talaxia's build service
 ```
+
+## Licence
+
+[Apache License 2.0](LICENSE). Copyright 2026 XtreamData. The component packages also carry third-party libraries
+(Apache Parquet, Apache Hadoop and others), each under its own licence.

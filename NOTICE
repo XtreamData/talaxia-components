@@ -1,0 +1,5 @@
+Talaxia components
+Copyright 2026 XtreamData
+
+This product is licensed under the Apache License, Version 2.0 (LICENSE).
+Its component packages carry third-party libraries (Apache Parquet, Apache Hadoop and others) under their own licences.
