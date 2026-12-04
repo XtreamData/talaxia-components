@@ -1,0 +1,44 @@
+# A release of one component: tag <component folder>-v<version> (parquet-v1.0.0), the version of its package.json.
+# Its package is made (tests first) and attached to the release; administrators download it and add it in the Ops
+# Center (Components).
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Which component
+        id: which
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          component="${TAG%-v*}"
+          version="${TAG##*-v}"
+          test -f "$component/package.json" || { echo "No component folder $component for tag $TAG"; exit 1; }
+          declared=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['version'])" "$component/package.json")
+          test "$declared" = "$version" || { echo "$component/package.json says $declared, the tag $version"; exit 1; }
+          echo "component=$component" >> "$GITHUB_OUTPUT"
+      - name: Talaxie Studio's Component Kit templates
+        run: sh tools/fetch-templates.sh "$RUNNER_TEMP/talaxie"
+      - name: Test and package
+        run: python3 tools/package.py "${{ steps.which.outputs.component }}" "$RUNNER_TEMP/talaxie" dist
+      - name: Attach it to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" dist/*.tcp --clobber

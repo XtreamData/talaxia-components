@@ -1,0 +1,53 @@
+{
+  "id": "talaxia-parquet",
+  "name": "Parquet files",
+  "description": "Parquet Input and Parquet Output: read and write Apache Parquet files, decimals included.",
+  "version": "1.0.0",
+  "components": [
+    "tFileInputParquet",
+    "tFileOutputParquet"
+  ],
+  "tck": {
+    "build": ".",
+    "catalog": "talaxia-parquet.json",
+    "author": "Talaxia",
+    "family": "File/Parquet",
+    "tckFamily": "File",
+    "components": {
+      "tFileInputParquet": {
+        "name": "InputParquet",
+        "icon": "parquet-input",
+        "longName": "Reads the rows of an Apache Parquet file",
+        "columns": {
+          "setting": "configuration.file",
+          "class": "org.talaxia.components.parquet.ParquetColumns"
+        },
+        "returns": [
+          [
+            "NB_LINE",
+            "Integer",
+            "AFTER"
+          ]
+        ]
+      },
+      "tFileOutputParquet": {
+        "name": "OutputParquet",
+        "icon": "parquet-output",
+        "startable": false,
+        "longName": "Writes rows to an Apache Parquet file",
+        "returns": [
+          [
+            "NB_LINE",
+            "Integer",
+            "AFTER"
+          ],
+          [
+            "FILE_NAME",
+            "String",
+            "AFTER"
+          ]
+        ]
+      }
+    }
+  }
+}

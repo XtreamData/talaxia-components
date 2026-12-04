@@ -1,0 +1,29 @@
+# Every component: its tests, and its component package made (kept as a workflow artifact).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Talaxie Studio's Component Kit templates
+        run: sh tools/fetch-templates.sh "$RUNNER_TEMP/talaxie"
+      - name: Test and package each component
+        run: |
+          for p in */package.json; do
+            python3 tools/package.py "$(dirname "$p")" "$RUNNER_TEMP/talaxie" dist
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: component-packages
+          path: dist/*.tcp
