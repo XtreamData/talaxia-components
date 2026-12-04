@@ -6,6 +6,10 @@ Center (Components). The component's folder has its Maven project and package.js
      "tck": {"build": ".", "catalog": "<id>.json", "author", "family": palette folder, "tckFamily",
              "components": {"tFileInputParquet": {"name", "icon", "longName", "startable"?, "columns"?, "returns"?}}}}
 
+or, for classic components published by others (a _java.xml and templates per component), instead of "tck":
+
+     "classic": {"source": git URL, "commit", "components": [...], "licence": its file}   (see classic.py)
+
     package.py <component folder> <Talaxie Studio checkout (tools/fetch-templates.sh)> <output dir>
 
 The package names the Talaxie Studio commit it was made with (talaxie-commit.txt): a Talaxia whose build service uses
@@ -18,17 +22,21 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import classic  # noqa: E402
 import tck  # noqa: E402
 
 
 def main(folder, studio, out_dir):
     folder = os.path.abspath(folder)
     batch = json.load(open(os.path.join(folder, "package.json")))
-    t = batch["tck"]
-    # the Maven project, relative to the component's folder
-    t["build"] = os.path.relpath(os.path.join(folder, t.get("build", ".")), tck.REPO)
     commit = open(os.path.join(tck.REPO, "talaxie-commit.txt")).read().strip()
-    files, specs, icons = tck.package_files(studio, batch, HERE)
+    if "classic" in batch:
+        files, specs, icons = classic.package_files(batch, folder)
+    else:
+        t = batch["tck"]
+        # the Maven project, relative to the component's folder
+        t["build"] = os.path.relpath(os.path.join(folder, t.get("build", ".")), tck.REPO)
+        files, specs, icons = tck.package_files(studio, batch, HERE)
     missing = [c for c in batch["components"] if c not in specs]
     if missing:
         sys.exit(f"no spec made for {', '.join(missing)}")
@@ -40,8 +48,9 @@ def main(folder, studio, out_dir):
         "talaxieCommit": commit,
         "components": batch["components"],
         "helpers": [],
-        "tck": ["tck/" + t["catalog"]],
     }
+    if "tck" in batch:
+        package["tck"] = ["tck/" + batch["tck"]["catalog"]]
     os.makedirs(out_dir, exist_ok=True)
     target = os.path.join(out_dir, f"{batch['id']}-{batch['version']}.tcp")
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:

@@ -7,10 +7,17 @@ designer's palette at once. Nothing in the studio is rebuilt, restarted or updat
 | Folder | Package | Components | Latest |
 | --- | --- | --- | --- |
 | [parquet](parquet) | `talaxia-parquet` | Parquet Input (tFileInputParquet), Parquet Output (tFileOutputParquet): Apache Parquet files, decimals exact | 1.0.1 |
+| [samba](samba) | `talaxia-samba` | tSambaConnection, tSambaPut, tSambaGet, tSambaList, tSambaDelete, tSambaFileProperties: Windows and Samba shares (by bgunics-Talend) | 3.0.0 |
 
-The components are written with the [Talend Component Kit](https://talend.github.io/component-runtime/) (1.62.1, the
-version Talaxie Studio uses): a Maven project per component, with its tests. How each is used is in the studio's user
-guide.
+Two kinds of component live here:
+
+- **Talaxia's own**, written with the [Talend Component Kit](https://talend.github.io/component-runtime/) (1.62.1, the
+  version Talaxie Studio uses): a Maven project per component, with its tests (Parquet).
+- **Components published by others** for Talaxie or Talend Studio (a `_java.xml` and templates per component), packaged
+  from their source at a fixed commit, with Talaxia's fixes as patches next to them (Samba). Their authors' licences
+  go in the packages.
+
+Each component's folder has a README on how it is used.
 
 ## Installing a component
 
@@ -30,6 +37,7 @@ studio release):
 | Component | Needs Talaxia Web Studio |
 | --- | --- |
 | parquet 1.0.0, 1.0.1 | 0.54.0 |
+| samba 3.0.0 | 0.53.0 (any studio with component packages and community components) |
 
 ## Making a package
 
@@ -40,17 +48,20 @@ sh tools/fetch-templates.sh /tmp/talaxie          # Talaxie Studio's generic Com
 python3 tools/package.py parquet /tmp/talaxie dist  # runs the tests, writes dist/talaxia-parquet-<version>.tcp
 ```
 
-A component's folder holds its Maven project and `package.json`, the package definition: id, name, version, the
-components' studio names (t + family + name, such as tFileInputParquet), their palette folder, icons and global
-variables (`returns`), and for an input that reads a file, the class that lists the file's columns (`columns`: the
-studio's **Read columns from file…**).
+A component's folder holds `package.json`, the package definition (see `tools/package.py`), and:
+
+- for a Component Kit component, its Maven project: the definition gives the components' studio names (t + family +
+  name, such as tFileInputParquet), their palette folder, icons and global variables (`returns`), and for an input
+  that reads a file, the class that lists the file's columns (`columns`: the studio's **Read columns from file…**);
+- for components published by others, the definition's `classic` section: their source and commit, which components,
+  their licence file, libraries to carry (by URL and SHA-256) and the patches to apply (`tools/classic.py`).
 
 ## Releasing a component
 
 1. Raise the version in the component's `pom.xml` and `package.json`.
 2. Check it against a running studio of the current version: install the package and run the component's check jobs,
    for example `TALAXIA_PASSWORD=... python3 checks/parquet.py dist/talaxia-parquet-1.0.0.tcp` (see `checks/studio.py`
-   for the settings). The checks write and read real files through jobs, also with errors, and read other tools' files.
+   for the settings; the Samba checks also need an SMB share, see `checks/samba.py`). The checks write and read real files through jobs, also with errors, and read other tools' files.
 3. Publish a release with the tag `<component>-v<version>`: the Release workflow runs the tests again, makes the package
    and attaches it to the release.
 
@@ -60,9 +71,12 @@ When a new studio version comes out, the checks of every component are run again
 
 ```
 parquet/                 the Parquet components: Maven project, package.json, tests (src/test)
+samba/                   the Samba components: package.json (their source and commit), patches/
 checks/                  end-to-end checks against a running studio (studio.py: the client; one script per component)
 tools/package.py         makes a component's package
-tools/tck.py             the studio specs (settings panel, icons) from the component's catalog
+tools/tck.py             a Component Kit package's files, and the studio specs from the component's catalog
+tools/classic.py         a package of classic components: their folders, libraries, licence, patches
+tools/classic_catalog.py the studio specs of classic components, from their _java.xml
 tools/tck-catalog/       the catalog of a Component Kit plugin, as the build service reads it
 tools/runtime.txt        the Component Kit runtime jobs need
 tools/fetch-templates.sh Talaxie Studio's generic Component Kit templates, which every package carries

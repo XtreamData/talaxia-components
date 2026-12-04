@@ -1,0 +1,37 @@
+{
+  "id": "talaxia-samba",
+  "name": "Samba",
+  "version": "3.0.0",
+  "description": "tSamba components by bgunics-Talend (jcifs-ng): Windows and Samba shares (SMB 2 and 3): connect, put, get, list, delete, file properties.",
+  "components": [
+    "tSambaConnection",
+    "tSambaPut",
+    "tSambaGet",
+    "tSambaList",
+    "tSambaDelete",
+    "tSambaFileProperties"
+  ],
+  "classic": {
+    "source": "https://github.com/bgunics-talend/tSamba",
+    "commit": "88a227c0579bd547d3d566b9002cfa2981112000",
+    "components": [
+      "tSambaConnection",
+      "tSambaPut",
+      "tSambaGet",
+      "tSambaList",
+      "tSambaDelete",
+      "tSambaFileProperties"
+    ],
+    "licence": "LICENSE",
+    "libraries": [
+      {
+        "coordinate": "mvn:org.talend.libraries/jakarta-oro-2.0.8/6.0.0/jar",
+        "from": "https://repo1.maven.org/maven2/oro/oro/2.0.8/oro-2.0.8.jar",
+        "sha256": "e00ccdad5df7eb43fdee44232ef64602bf63807c2d133a7be83ba09fd49af26e"
+      }
+    ],
+    "patches": [
+      "patches/connection-host.patch"
+    ]
+  }
+}

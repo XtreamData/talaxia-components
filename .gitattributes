@@ -1,0 +1,2 @@
+# patches keep the line endings of the files they change
+*.patch -text
