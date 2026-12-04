@@ -1,0 +1,29 @@
+Use an existing connection: the server is the connection's.
+
+With "Use an existing connection" ticked, a component's own Host is hidden, yet the URL it opens was made with it
+(its default "Server_IP"), so every component using tSambaConnection failed with UnknownHostException: Server_IP.
+tSambaConnection now keeps its host in globalMap (<cid>_host) and the components using it take it from there.
+
+diff --git a/tSambaConnection/tSambaConnection_begin.javajet b/tSambaConnection/tSambaConnection_begin.javajet
+index faea80f..eaf7e4c 100644
+--- a/tSambaConnection/tSambaConnection_begin.javajet
++++ b/tSambaConnection/tSambaConnection_begin.javajet
+@@ -21,4 +21,5 @@
+ <%@ include file="tSambaConnection_utils.javajet"%>
+ 
+ globalMap.put("<%=cid%>_cifsContext",cifsContext_<%=cid%>);
++globalMap.put("<%=cid%>_host", <%=host%>);
+ 
+diff --git a/tSambaConnection/tSambaConnection_utils.javajet b/tSambaConnection/tSambaConnection_utils.javajet
+index fcec3c7..f63645c 100644
+--- a/tSambaConnection/tSambaConnection_utils.javajet
++++ b/tSambaConnection/tSambaConnection_utils.javajet
+@@ -29,6 +29,8 @@ boolean isEnableDebug = ("true").equals(ElementParameterParser.getValue(node,"__
+ List<Map<String, String>> jcifs_config = (List<Map<String,String>>)ElementParameterParser.getObjectValue(node, "__JCIFS_CONFIG__");
+ 
+ if(useExistingConnection) {
++	// the server is the connection's (this component's own Host is hidden then)
++	host = "((String) globalMap.get(\"" + connection + "_host\"))";
+ %>
+ 	jcifs.CIFSContext cifsContext_<%=cid%> = (jcifs.CIFSContext) globalMap.get("<%=connection%>_cifsContext");
+ <%
