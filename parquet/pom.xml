@@ -10,7 +10,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>org.talaxia.components</groupId>
   <artifactId>talaxia-parquet</artifactId>
-  <version>1.0.1</version>
+  <version>1.1.0</version>
   <packaging>jar</packaging>
   <name>Talaxia Parquet components</name>
   <licenses>
@@ -29,7 +29,37 @@
     <hadoop.version>3.4.1</hadoop.version>
     <!-- Studio components of their own: no dataset (that is for Talend Cloud's pipelines) -->
     <talend.validation.dataset>false</talend.validation.dataset>
+    <!-- cloud storage SDKs (Location: S3, GCS, ADLS) -->
+    <aws.version>2.60.0</aws.version>
+    <google-cloud.version>26.94.0</google-cloud.version>
+    <azure.version>1.3.10</azure.version>
   </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>software.amazon.awssdk</groupId>
+        <artifactId>bom</artifactId>
+        <version>${aws.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>com.google.cloud</groupId>
+        <artifactId>libraries-bom</artifactId>
+        <version>${google-cloud.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>com.azure</groupId>
+        <artifactId>azure-sdk-bom</artifactId>
+        <version>${azure.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
 
   <dependencies>
     <dependency>
@@ -110,6 +140,87 @@
       <groupId>com.github.luben</groupId>
       <artifactId>zstd-jni</artifactId>
       <version>1.5.6-6</version>
+    </dependency>
+
+    <!-- Amazon S3 (and STS for Assume a role), with the JDK's URL connection: no Netty, no Apache HTTP client -->
+    <dependency>
+      <groupId>software.amazon.awssdk</groupId>
+      <artifactId>s3</artifactId>
+      <exclusions>
+        <exclusion><groupId>software.amazon.awssdk</groupId><artifactId>netty-nio-client</artifactId></exclusion>
+        <exclusion><groupId>software.amazon.awssdk</groupId><artifactId>apache-client</artifactId></exclusion>
+        <exclusion><groupId>software.amazon.awssdk</groupId><artifactId>apache5-client</artifactId></exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>software.amazon.awssdk</groupId>
+      <artifactId>sts</artifactId>
+      <exclusions>
+        <exclusion><groupId>software.amazon.awssdk</groupId><artifactId>netty-nio-client</artifactId></exclusion>
+        <exclusion><groupId>software.amazon.awssdk</groupId><artifactId>apache-client</artifactId></exclusion>
+        <exclusion><groupId>software.amazon.awssdk</groupId><artifactId>apache5-client</artifactId></exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>software.amazon.awssdk</groupId>
+      <artifactId>url-connection-client</artifactId>
+    </dependency>
+    <!-- Google Cloud Storage (JSON API): its gRPC transport and metrics exporter are not used, so not carried -->
+    <dependency>
+      <groupId>com.google.cloud</groupId>
+      <artifactId>google-cloud-storage</artifactId>
+      <exclusions>
+        <exclusion><groupId>com.google.cloud</groupId><artifactId>google-cloud-core-grpc</artifactId></exclusion>
+        <exclusion><groupId>com.google.api</groupId><artifactId>gax-grpc</artifactId></exclusion>
+        <exclusion><groupId>io.grpc</groupId><artifactId>grpc-inprocess</artifactId></exclusion>
+        <exclusion><groupId>io.grpc</groupId><artifactId>grpc-alts</artifactId></exclusion>
+        <exclusion><groupId>io.grpc</groupId><artifactId>grpc-auth</artifactId></exclusion>
+        <exclusion><groupId>io.grpc</groupId><artifactId>grpc-core</artifactId></exclusion>
+        <exclusion><groupId>io.grpc</groupId><artifactId>grpc-protobuf</artifactId></exclusion>
+        <exclusion><groupId>io.grpc</groupId><artifactId>grpc-protobuf-lite</artifactId></exclusion>
+        <exclusion><groupId>com.google.api.grpc</groupId><artifactId>grpc-google-cloud-storage-v2</artifactId></exclusion>
+        <exclusion><groupId>com.google.api.grpc</groupId><artifactId>gapic-google-cloud-storage-v2</artifactId></exclusion>
+        <exclusion><groupId>io.grpc</groupId><artifactId>grpc-opentelemetry</artifactId></exclusion>
+        <exclusion><groupId>io.opentelemetry</groupId><artifactId>opentelemetry-sdk</artifactId></exclusion>
+        <exclusion><groupId>io.opentelemetry</groupId><artifactId>opentelemetry-sdk-trace</artifactId></exclusion>
+        <exclusion><groupId>io.opentelemetry</groupId><artifactId>opentelemetry-sdk-logs</artifactId></exclusion>
+        <exclusion><groupId>io.opentelemetry</groupId><artifactId>opentelemetry-sdk-metrics</artifactId></exclusion>
+        <exclusion><groupId>io.opentelemetry</groupId><artifactId>opentelemetry-sdk-common</artifactId></exclusion>
+        <exclusion><groupId>io.opentelemetry</groupId><artifactId>opentelemetry-sdk-extension-autoconfigure-spi</artifactId></exclusion>
+        <exclusion><groupId>com.google.cloud.opentelemetry</groupId><artifactId>exporter-metrics</artifactId></exclusion>
+        <exclusion><groupId>com.google.cloud</groupId><artifactId>google-cloud-monitoring</artifactId></exclusion>
+        <exclusion><groupId>com.google.api.grpc</groupId><artifactId>proto-google-cloud-monitoring-v3</artifactId></exclusion>
+        <exclusion><groupId>io.grpc</groupId><artifactId>grpc-grpclb</artifactId></exclusion>
+        <exclusion><groupId>com.google.cloud.opentelemetry</groupId><artifactId>shared-resourcemapping</artifactId></exclusion>
+        <exclusion><groupId>io.opentelemetry.contrib</groupId><artifactId>opentelemetry-gcp-resources</artifactId></exclusion>
+        <exclusion><groupId>com.google.cloud.opentelemetry</groupId><artifactId>detector-resources-support</artifactId></exclusion>
+        <exclusion><groupId>io.grpc</groupId><artifactId>grpc-netty-shaded</artifactId></exclusion>
+        <exclusion><groupId>io.grpc</groupId><artifactId>grpc-util</artifactId></exclusion>
+        <exclusion><groupId>io.grpc</groupId><artifactId>grpc-stub</artifactId></exclusion>
+        <exclusion><groupId>io.grpc</groupId><artifactId>grpc-googleapis</artifactId></exclusion>
+        <exclusion><groupId>io.grpc</groupId><artifactId>grpc-xds</artifactId></exclusion>
+        <exclusion><groupId>io.grpc</groupId><artifactId>grpc-rls</artifactId></exclusion>
+        <exclusion><groupId>io.grpc</groupId><artifactId>grpc-services</artifactId></exclusion>
+      </exclusions>
+    </dependency>
+    <!-- Azure: Blob API (ADLS Gen2 accounts and plain storage accounts), with the JDK's HTTP client: no Netty -->
+    <dependency>
+      <groupId>com.azure</groupId>
+      <artifactId>azure-storage-blob</artifactId>
+      <exclusions>
+        <exclusion><groupId>com.azure</groupId><artifactId>azure-core-http-netty</artifactId></exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>com.azure</groupId>
+      <artifactId>azure-identity</artifactId>
+      <exclusions>
+        <exclusion><groupId>com.azure</groupId><artifactId>azure-core-http-netty</artifactId></exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>com.azure</groupId>
+      <artifactId>azure-core-http-jdk-httpclient</artifactId>
     </dependency>
 
     <dependency>
