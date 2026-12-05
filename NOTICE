@@ -6,3 +6,6 @@ Its component packages carry third-party libraries (Apache Parquet, Apache Hadoo
 
 The Samba components (samba/) are by bgunics-Talend (https://github.com/bgunics-talend/tSamba), under the Apache
 License 2.0; Talaxia's changes to them are the patches in samba/patches.
+
+The tJSONDoc components (jsondoc/) are by Jan Lolling (https://github.com/jlolling/talendcomp_tJSONDoc), under the Apache
+License 2.0, packaged unchanged.

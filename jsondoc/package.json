@@ -1,0 +1,46 @@
+{
+  "id": "talaxia-jsondoc",
+  "name": "JSON documents (tJSONDoc)",
+  "version": "17.1.0",
+  "description": "tJSONDoc components by Jan Lolling: build, read, change, compare and save JSON documents in a job (Jackson, JsonPath, JSON Schema).",
+  "components": [
+    "tJSONDocOpen",
+    "tJSONDocInput",
+    "tJSONDocInputStream",
+    "tJSONDocOutput",
+    "tJSONDocSave",
+    "tJSONDocMerge",
+    "tJSONDocDiff",
+    "tJSONDocExtractFields",
+    "tJSONDocTraverseFields"
+  ],
+  "classic": {
+    "source": "https://github.com/jlolling/talendcomp_tJSONDoc",
+    "commit": "788bff538a6a56b7b9d54fb9420598bfd70a44f8",
+    "build": {
+      "command": [
+        "mvn",
+        "-B",
+        "-q",
+        "install",
+        "-DskipTests",
+        "-Dcustom_component_folder={out}"
+      ]
+    },
+    "components": [
+      "tJSONDocOpen",
+      "tJSONDocInput",
+      "tJSONDocInputStream",
+      "tJSONDocOutput",
+      "tJSONDocSave",
+      "tJSONDocMerge",
+      "tJSONDocDiff",
+      "tJSONDocExtractFields",
+      "tJSONDocTraverseFields"
+    ],
+    "families": [
+      "Processing/JSON"
+    ],
+    "licence": "LICENSE"
+  }
+}
