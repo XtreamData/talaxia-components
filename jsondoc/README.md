@@ -4,7 +4,7 @@
 tJSONDocExtractFields, tJSONDocTraverseFields** by Jan Lolling
 ([jlolling/talendcomp_tJSONDoc](https://github.com/jlolling/talendcomp_tJSONDoc), Apache License 2.0): a JSON document
 held in the job, built from rows, read as rows (with JsonPath), compared, merged and saved. In the palette under
-Processing > Transform.
+Processing > JSON (Processing > Transform with a studio older than 0.54.2).
 
 The package is built from the author's source at a fixed commit (`788bff5`, version 17.1) with his own build (Maven, his
 cimt-talendcomp plugin), which compiles his library `jlo-talendcomp-json` and puts it and its libraries (Jackson 2.13,
