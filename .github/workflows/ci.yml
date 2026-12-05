@@ -18,6 +18,18 @@ jobs:
           cache: maven
       - name: Talaxie Studio's Component Kit templates
         run: sh tools/fetch-templates.sh "$RUNNER_TEMP/talaxie"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cloud storage stand-ins (the Parquet components' cloud tests)
+        run: |
+          pip install --quiet 'moto[server]' gcp-storage-emulator
+          (moto_server -p 9020 > /dev/null 2>&1 &)
+          (gcp-storage-emulator start --port 9023 --in-memory > /dev/null 2>&1 &)
+          (npx --yes --package=azurite@3 azurite-blob --blobHost 127.0.0.1 --blobPort 10000 --inMemoryPersistence --skipApiVersionCheck --loose --disableTelemetry > /dev/null 2>&1 &)
+          for port in 9020 9023 10000; do
+            for i in $(seq 60); do (echo > /dev/tcp/127.0.0.1/$port) 2>/dev/null && break; sleep 1; done
+          done
       - name: Test and package each component
         run: |
           for p in */package.json; do

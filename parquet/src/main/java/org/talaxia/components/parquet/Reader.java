@@ -18,6 +18,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.apache.hadoop.conf.Configuration;
 import org.apache.parquet.example.data.Group;
@@ -53,26 +54,60 @@ final class Reader implements Closeable {
     private final ZoneId zone = ZoneId.systemDefault();
     private final NestedColumns nested;
     private final Path path;
+    private final String name;
+    /** Per schema column: a value from the file's partition folders, for a column the file does not hold. */
+    private final Object[] constants;
     private long rows;
 
     Reader(InputConfiguration cfg) throws IOException {
-        String file = cfg.getFile();
+        this(cfg, local(cfg.getFile()), null, Map.of());
+    }
+
+    private static Path local(String file) throws IOException {
         if (file == null || file.isBlank()) throw new IllegalArgumentException("Parquet Input: fill in the file name.");
-        this.path = Path.of(file).toAbsolutePath().normalize();
-        if (!Files.isRegularFile(path)) throw new IOException("Parquet Input: there is no file " + path + ".");
+        Path p = Path.of(file).toAbsolutePath().normalize();
+        if (!Files.isRegularFile(p)) throw new IOException("Parquet Input: there is no file " + p + ".");
+        return p;
+    }
+
+    private Reader(InputConfiguration cfg, Path local, String unused, Map<String, String> partitions) throws IOException {
+        this(cfg, new LocalInputFile(local), local.toString(), partitions, local);
+    }
+
+    /**
+     * A reader of one file of any store. A schema column the file does not hold is filled from the file's partition
+     * folders (column=value) when one has its name; the file's own value always comes first.
+     */
+    Reader(InputConfiguration cfg, InputFile file, String name, Map<String, String> partitions) throws IOException {
+        this(cfg, file, name, partitions, null);
+    }
+
+    private Reader(InputConfiguration cfg, InputFile file, String name, Map<String, String> partitions, Path local) throws IOException {
+        this.path = local;
+        this.name = name;
         this.nested = cfg.getNestedColumns();
-        MessageType fileSchema = fileSchema(path);
+        MessageType fileSchema = fileSchema(file, name);
         List<Column> cols = cfg.getSchema();
         if (cols == null || cols.isEmpty()) throw new IllegalArgumentException("Parquet Input: the schema has no columns.");
         // only the columns the schema reads (projection)
         List<Type> wanted = new ArrayList<>();
         List<Column> missing = new ArrayList<>();
         List<Type> found = new ArrayList<>();
-        for (Column c : cols) {
+        this.constants = new Object[cols.size()];
+        for (int i = 0; i < cols.size(); i++) {
+            Column c = cols.get(i);
             Type t = find(fileSchema, c.fileName());
             if (t == null) {
-                missing.add(c);
                 found.add(null);
+                if (partitions != null && Partitions.has(partitions, c.fileName())) {
+                    try {
+                        constants[i] = Partitions.typed(Partitions.valueFor(partitions, c.fileName()), c, zone);
+                    } catch (IllegalArgumentException e) {
+                        throw new IllegalArgumentException("Parquet Input: " + name + ": " + e.getMessage(), e);
+                    }
+                } else {
+                    missing.add(c);
+                }
                 continue;
             }
             check(c, t, nested);
@@ -80,7 +115,7 @@ final class Reader implements Closeable {
             if (!wanted.contains(t)) wanted.add(t);
         }
         if (!missing.isEmpty() && cfg.getMissingColumns() == MissingColumns.ERROR) {
-            throw new IllegalArgumentException("Parquet Input: the file " + path + " has no column "
+            throw new IllegalArgumentException("Parquet Input: the file " + name + " has no column "
                     + String.join(", ", missing.stream().map(Column::fileName).toList()) + ". Its columns: "
                     + String.join(", ", fileSchema.getFields().stream().map(Type::getName).toList())
                     + ". (Missing columns, in the Basic settings, can give them an empty value instead.)");
@@ -91,7 +126,12 @@ final class Reader implements Closeable {
             Type t = found.get(i);
             columns.add(new In(cols.get(i), t == null ? -1 : projection.getFieldIndex(t.getName()), t));
         }
-        this.reader = new Builder(new LocalInputFile(path), projection).withConf(new Configuration(false)).build();
+        this.reader = new Builder(file, projection).withConf(new Configuration(false)).build();
+    }
+
+    /** The file as people know it (its path, or s3://...). */
+    String name() {
+        return name;
     }
 
     Path path() {
@@ -107,10 +147,14 @@ final class Reader implements Closeable {
     }
 
     static MessageType fileSchema(Path path) throws IOException {
-        try (ParquetFileReader r = ParquetFileReader.open(new LocalInputFile(path))) {
+        return fileSchema(new LocalInputFile(path), path.toString());
+    }
+
+    static MessageType fileSchema(InputFile file, String name) throws IOException {
+        try (ParquetFileReader r = ParquetFileReader.open(file)) {
             return r.getFooter().getFileMetaData().getSchema();
         } catch (RuntimeException e) {
-            throw new IOException("The file " + path + " is not a Parquet file, or it is damaged.", e);
+            throw new IOException("The file " + name + " is not a Parquet file, or it is damaged.", e);
         }
     }
 
@@ -155,7 +199,10 @@ final class Reader implements Closeable {
         Object[] out = new Object[columns.size()];
         for (int i = 0; i < columns.size(); i++) {
             In in = columns.get(i);
-            if (in.field() < 0) continue;
+            if (in.field() < 0) {
+                out[i] = constants[i];
+                continue;
+            }
             try {
                 if (!in.type().isPrimitive() || in.type().isRepetition(Type.Repetition.REPEATED)) {
                     out[i] = Json.field(g, in.field(), zone);
@@ -165,7 +212,7 @@ final class Reader implements Closeable {
                 Object v = natural(g, in.field(), in.type().asPrimitiveType());
                 out[i] = convert(v, in.column(), zone);
             } catch (ArithmeticException | IllegalArgumentException e) {
-                throw new IllegalArgumentException("Parquet Input: row " + rows + ", column " + in.column().getLabel() + ": " + e.getMessage(), e);
+                throw new IllegalArgumentException("Parquet Input: " + name + ", row " + rows + ", column " + in.column().getLabel() + ": " + e.getMessage(), e);
             }
         }
         return out;

@@ -6,7 +6,7 @@ designer's palette at once. Nothing in the studio is rebuilt, restarted or updat
 
 | Folder | Package | Components | Latest |
 | --- | --- | --- | --- |
-| [parquet](parquet) | `talaxia-parquet` | Parquet Input (tFileInputParquet), Parquet Output (tFileOutputParquet): Apache Parquet files, decimals exact | 1.0.1 |
+| [parquet](parquet) | `talaxia-parquet` | Parquet Input (tFileInputParquet), Parquet Output (tFileOutputParquet): Apache Parquet files, decimals exact, on disk or on Amazon S3, Google Cloud Storage and Azure Data Lake Storage Gen2; folders and partitioned writes | 1.1.0 |
 | [jsondoc](jsondoc) | `talaxia-jsondoc` | tJSONDocOpen, tJSONDocInput, tJSONDocOutput, tJSONDocSave, tJSONDocDiff and 4 more: JSON documents in a job (by Jan Lolling) | 17.1.1 |
 | [samba](samba) | `talaxia-samba` | tSambaConnection, tSambaPut, tSambaGet, tSambaList, tSambaDelete, tSambaFileProperties: Windows and Samba shares (by bgunics-Talend) | 3.0.1 |
 
@@ -37,7 +37,7 @@ studio release):
 
 | Component | Needs Talaxia Web Studio |
 | --- | --- |
-| parquet 1.0.0, 1.0.1 | 0.54.0 |
+| parquet 1.0.0, 1.0.1, 1.1.0 | 0.54.0 |
 | jsondoc 17.1.0 | 0.54.1 |
 | jsondoc 17.1.1 | 0.54.1 (its own palette folder from 0.54.2) |
 | samba 3.0.0, 3.0.1 | 0.53.0 (any studio with component packages and community components) |

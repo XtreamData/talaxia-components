@@ -26,6 +26,7 @@ import org.apache.parquet.hadoop.ParquetFileWriter;
 import org.apache.parquet.hadoop.ParquetWriter;
 import org.apache.parquet.hadoop.example.ExampleParquetWriter;
 import org.apache.parquet.io.LocalOutputFile;
+import org.apache.parquet.io.OutputFile;
 import org.apache.parquet.io.api.Binary;
 import org.apache.parquet.schema.LogicalTypeAnnotation;
 import org.apache.parquet.schema.MessageType;
@@ -66,24 +67,48 @@ final class Writer implements Closeable {
     private final OutputConfiguration cfg;
     private final ZoneId zone = ZoneId.systemDefault();
     private final Path path;
+    private final String name;
     private long rows;
 
     Writer(OutputConfiguration cfg) throws IOException {
+        this(cfg, local(cfg), null);
+    }
+
+    private static Path local(OutputConfiguration cfg) throws IOException {
+        return target(Path.of(required(cfg.getFile())), cfg.getIfExists(), cfg.isCreateFolder());
+    }
+
+    private Writer(OutputConfiguration cfg, Path local, String unused) throws IOException {
+        this(cfg, new LocalOutputFile(local), local.toString(), local, cfg.getIfExists() == IfExists.REPLACE);
+    }
+
+    /** A writer of a file of any store (a cloud file, a part file of a partitioned write), replaced when it is there. */
+    Writer(OutputConfiguration cfg, OutputFile out, String name) throws IOException {
+        this(cfg, out, name, null, true);
+    }
+
+    private Writer(OutputConfiguration cfg, OutputFile out, String name, Path local, boolean overwrite) throws IOException {
         this.cfg = cfg;
         this.columns = columns(cfg.getSchema());
         this.schema = schema(columns, cfg.getTimestampUnit());
-        this.path = target(Path.of(required(cfg.getFile())), cfg.getIfExists(), cfg.isCreateFolder());
-        ExampleParquetWriter.Builder b = ExampleParquetWriter.builder(new LocalOutputFile(path))
+        this.path = local;
+        this.name = name;
+        ExampleParquetWriter.Builder b = ExampleParquetWriter.builder(out)
                 .withConf(new Configuration(false))
                 .withType(schema)
                 .withCompressionCodec(cfg.getCompression().codec)
-                .withWriteMode(cfg.getIfExists() == IfExists.REPLACE ? ParquetFileWriter.Mode.OVERWRITE : ParquetFileWriter.Mode.CREATE)
+                .withWriteMode(overwrite ? ParquetFileWriter.Mode.OVERWRITE : ParquetFileWriter.Mode.CREATE)
                 .withRowGroupSize((long) cfg.getRowGroupSizeMb() * 1024 * 1024)
                 .withPageSize(cfg.getPageSizeKb() * 1024)
                 .withDictionaryEncoding(cfg.isDictionary())
                 .withWriterVersion(ParquetProperties.WriterVersion.PARQUET_1_0);
         this.writer = b.build();
         this.groups = new SimpleGroupFactory(schema);
+    }
+
+    /** The file as people know it (its path, or s3://...). */
+    String name() {
+        return name;
     }
 
     /** The file written (its numbered name when the one asked for was there already). */
