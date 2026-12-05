@@ -15,6 +15,15 @@ from where the package definition says, checked by its SHA-256:
     "libraries": [{"coordinate": "mvn:org.talend.libraries/jakarta-oro-2.0.8/6.0.0/jar",
                    "from": "https://repo1.maven.org/maven2/oro/oro/2.0.8/oro-2.0.8.jar", "sha256": "..."}]
 
+Components whose folders are made by their project's build (their jars, and specs naming them) say how:
+
+    "build": {"command": ["mvn", "-B", "install", "-DskipTests", "-Dcustom_component_folder={out}"]}
+
+run in the source; {out} is an empty folder the build writes the components' folders in, taken instead of the source's.
+
+Components whose family the studio's palette does not know (tJSONDoc's "JSON") can be given one of Talaxie Studio's
+("families": ["Processing/JSON"]); the components keep theirs in their own folders.
+
 Fixes Talaxia makes to them are patches in the component's folder ("patches": ["patches/x.patch"]), applied to the
 source in that order; each says what it fixes.
 """
@@ -63,6 +72,12 @@ def package_files(batch, folder):
         fetch(c["source"], c["commit"], src)
         for patch in c.get("patches", []):
             subprocess.run(["git", "-C", src, "apply", "--whitespace=nowarn", os.path.join(folder, patch)], check=True)
+        lic_src = src
+        if c.get("build"):
+            out = os.path.join(tmp, "out")
+            os.makedirs(out)
+            subprocess.run([a.replace("{out}", out) for a in c["build"]["command"]], cwd=src, check=True)
+            src = out
         for name in c["components"]:
             cdir = os.path.join(src, name)
             spec_file = os.path.join(cdir, name + "_java.xml")
@@ -83,6 +98,8 @@ def package_files(batch, folder):
                     else:
                         files[f"{COMPONENTS}{name}/{rel}"] = open(full, "rb").read()
             spec, icon = classic_catalog.parse_component(cdir)
+            if c.get("families"):
+                spec["families"] = c["families"]
             specs[name] = spec
             if icon:
                 icons[name] = icon
@@ -94,5 +111,5 @@ def package_files(batch, folder):
             files[f"libs/{g.replace('.', '/')}/{a}/{v}/{a}-{v}{'-' + cl if cl else ''}.{t}"] = data
         lic = c.get("licence")
         if lic:
-            files["licenses/" + re.sub(r"[^A-Za-z0-9._-]", "_", batch["id"] + "-" + os.path.basename(lic))] = open(os.path.join(src, lic), "rb").read()
+            files["licenses/" + re.sub(r"[^A-Za-z0-9._-]", "_", batch["id"] + "-" + os.path.basename(lic))] = open(os.path.join(lic_src, lic), "rb").read()
     return files, specs, icons

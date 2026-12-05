@@ -7,6 +7,7 @@ designer's palette at once. Nothing in the studio is rebuilt, restarted or updat
 | Folder | Package | Components | Latest |
 | --- | --- | --- | --- |
 | [parquet](parquet) | `talaxia-parquet` | Parquet Input (tFileInputParquet), Parquet Output (tFileOutputParquet): Apache Parquet files, decimals exact | 1.0.1 |
+| [jsondoc](jsondoc) | `talaxia-jsondoc` | tJSONDocOpen, tJSONDocInput, tJSONDocOutput, tJSONDocSave, tJSONDocDiff and 4 more: JSON documents in a job (by Jan Lolling) | 17.1.0 |
 | [samba](samba) | `talaxia-samba` | tSambaConnection, tSambaPut, tSambaGet, tSambaList, tSambaDelete, tSambaFileProperties: Windows and Samba shares (by bgunics-Talend) | 3.0.1 |
 
 Two kinds of component live here:
@@ -14,8 +15,8 @@ Two kinds of component live here:
 - **Talaxia's own**, written with the [Talend Component Kit](https://talend.github.io/component-runtime/) (1.62.1, the
   version Talaxie Studio uses): a Maven project per component, with its tests (Parquet).
 - **Components published by others** for Talaxie or Talend Studio (a `_java.xml` and templates per component), packaged
-  from their source at a fixed commit, with Talaxia's fixes as patches next to them (Samba). Their authors' licences
-  go in the packages.
+  from their source at a fixed commit, built with their own build when they have one (tJSONDoc), with Talaxia's fixes
+  as patches next to them (Samba). Their authors' licences go in the packages.
 
 Each component's folder has a README on how it is used.
 
@@ -37,6 +38,7 @@ studio release):
 | Component | Needs Talaxia Web Studio |
 | --- | --- |
 | parquet 1.0.0, 1.0.1 | 0.54.0 |
+| jsondoc 17.1.0 | 0.54.1 |
 | samba 3.0.0, 3.0.1 | 0.53.0 (any studio with component packages and community components) |
 
 ## Making a package
@@ -61,7 +63,8 @@ A component's folder holds `package.json`, the package definition (see `tools/pa
 1. Raise the version in the component's `pom.xml` and `package.json`.
 2. Check it against a running studio of the current version: install the package and run the component's check jobs,
    for example `TALAXIA_PASSWORD=... python3 checks/parquet.py dist/talaxia-parquet-1.0.0.tcp` (see `checks/studio.py`
-   for the settings; the Samba checks also need an SMB share, see `checks/samba.py`). The checks write and read real files through jobs, also with errors, and read other tools' files.
+   for the settings; the Samba checks also need an SMB share, see `checks/samba.py`). One script per component:
+   `checks/parquet.py`, `checks/samba.py`, `checks/jsondoc.py`. The checks write and read real files through jobs, also with errors, and read other tools' files.
 3. Publish a release with the tag `<component>-v<version>`: the Release workflow runs the tests again, makes the package
    and attaches it to the release.
 
@@ -72,6 +75,7 @@ When a new studio version comes out, the checks of every component are run again
 ```
 parquet/                 the Parquet components: Maven project, package.json, tests (src/test)
 samba/                   the Samba components: package.json (their source and commit), patches/
+jsondoc/                 the tJSONDoc components: package.json (their source, commit and build)
 checks/                  end-to-end checks against a running studio (studio.py: the client; one script per component)
 tools/package.py         makes a component's package
 tools/tck.py             a Component Kit package's files, and the studio specs from the component's catalog
